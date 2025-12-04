@@ -22,10 +22,11 @@ public class ChannelService {
     private void initializeDefaultChannels() {
         List<Channel> existingChannels = channelRepo.findAll();
         if (existingChannels.isEmpty()) {
-            createChannel("general");
-            createChannel("random");
-            createChannel("help");
-            createChannel("announcements");
+            createChannel("Coder's Campus");
+            createChannel("Discord");
+            createChannel("Slack");
+            createChannel("Skype");
+            createChannel("Help");
         }
     }
 
@@ -63,8 +64,8 @@ public class ChannelService {
         }
         
         String channelName = channel.getName().toLowerCase();
-        if (channelName.equals("general") || channelName.equals("random") || 
-            channelName.equals("help") || channelName.equals("announcements")) {
+        if (channelName.equals("Coder's Campus") || channelName.equals("Discord") || 
+            channelName.equals("Slack") || channelName.equals("Skype") || channelName.equals("Help")) {
             return false;
         }
         
