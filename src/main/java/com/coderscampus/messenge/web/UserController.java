@@ -1,7 +1,6 @@
 package com.coderscampus.messenge.web;
 
 import com.coderscampus.messenge.dto.User;
-import com.coderscampus.messenge.service.ChannelService;
 import com.coderscampus.messenge.service.UserService;
 import jakarta.servlet.http.HttpSession;
 import org.springframework.stereotype.Controller;
@@ -14,11 +13,9 @@ import java.util.List;
 public class UserController {
 
     private final UserService userService;
-    private final ChannelService channelService;
 
-    public UserController(UserService userService, ChannelService channelService) {
+    public UserController(UserService userService) {
         this.userService = userService;
-        this.channelService = channelService;
     }
 
     @GetMapping("/")
@@ -38,8 +35,6 @@ public class UserController {
         if (user != null) {
             model.addAttribute("user", user);
         }
-        // Add channels for dropdown
-        model.addAttribute("channels", channelService.getAllChannels());
         return "welcome";
     }
 
@@ -64,11 +59,10 @@ public class UserController {
         return userService.save(user);
     }
 
-    @PostMapping("/channels")
-    public String handleUserRegistration(
+    @PostMapping("/login")
+    public String handleUserLogin(
             @RequestParam String username,
             @RequestParam String password,
-            @RequestParam Long channelId,
             HttpSession session,
             ModelMap model) {
 
@@ -86,8 +80,8 @@ public class UserController {
             session.setAttribute("user", user);
             model.addAttribute("user", user);
 
-            // Redirect to the selected channel
-            return "redirect:/channels/" + channelId;
+            // Redirect to intermediate page, then to channels
+            return "redirect:/channel";
         }
 
         return "redirect:/welcome";
@@ -100,6 +94,8 @@ public class UserController {
             return "redirect:/welcome";
         }
         model.addAttribute("user", user);
-        return "channel";
+        // Redirect to channels endpoint after a brief moment
+        // This allows the welcome overlay to display
+        return "redirect:/channels";
     }
 }

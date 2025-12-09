@@ -134,7 +134,7 @@ body {
     border-radius: 4px;
     cursor: pointer;
     color: var(--text-secondary);
-    transition: all 0.3s ease;
+    transition: all 0.2s ease;
     margin: 0.2rem 0;
 }
 
@@ -212,6 +212,11 @@ body {
     border-bottom: 1px solid var(--border-color);
     height: 60px;
     background: var(--bg-secondary);
+    transition: all 0.2s ease-in-out;
+}
+
+.channel-title h1 {
+    transition: opacity 0.2s ease-in-out;
 }
 
 .channel-title {
@@ -249,6 +254,24 @@ body {
 .action-btn:hover {
     color: var(--text-primary);
     background: var(--border-color);
+}
+
+.members-btn {
+    position: relative;
+}
+
+.members-btn.glowing {
+    color: var(--accent-color);
+    animation: glow 2s ease-in-out infinite;
+}
+
+@keyframes glow {
+    0%, 100% {
+        box-shadow: 0 0 5px var(--accent-color), 0 0 10px var(--accent-color), 0 0 15px var(--accent-color);
+    }
+    50% {
+        box-shadow: 0 0 10px var(--accent-color), 0 0 20px var(--accent-color), 0 0 30px var(--accent-color);
+    }
 }
 
 .edit-channel, .delete-channel {
@@ -297,6 +320,16 @@ body {
     overflow-y: auto;
     margin-bottom: 80px;
     scroll-behavior: smooth;
+    transition: opacity 0.3s ease-in-out;
+}
+
+.messages-container.loading {
+    opacity: 0.5;
+    pointer-events: none;
+}
+
+.main-content.channel-switching {
+    transition: opacity 0.2s ease-in-out;
 }
 
 .messages-container::-webkit-scrollbar {
@@ -490,6 +523,11 @@ body {
 .dm-item:hover {
     background: rgba(255, 255, 255, 0.1);
     color: #fff;
+}
+
+.dm-item.active {
+    background: var(--accent-color);
+    color: var(--text-primary);
 }
 
 .user-status {
@@ -708,4 +746,171 @@ body {
     --category-emoji-size: 1.5rem;
     --category-font-color: var(--text-primary);
     --category-font-size: 0.8rem;
+}
+
+/* Welcome Overlay Styles */
+.welcome-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.85);
+    backdrop-filter: blur(10px);
+    display: none !important;
+    justify-content: center;
+    align-items: center;
+    z-index: 2000;
+    opacity: 0;
+    transition: opacity 0.3s ease-in;
+    pointer-events: none;
+}
+
+.welcome-overlay:not(.hidden) {
+    display: flex !important;
+    opacity: 1;
+    pointer-events: auto;
+    animation: fadeIn 0.5s ease-in;
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+    }
+    to {
+        opacity: 1;
+    }
+}
+
+.welcome-overlay-content {
+    background: rgba(255, 255, 255, 0.1);
+    padding: 3rem;
+    border-radius: 16px;
+    max-width: 600px;
+    width: 90%;
+    text-align: center;
+    position: relative;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+}
+
+.welcome-overlay-content h2 {
+    font-size: 2.5rem;
+    margin-bottom: 1rem;
+    color: #fff;
+    font-weight: 600;
+}
+
+.welcome-overlay-content > p {
+    color: rgba(255, 255, 255, 0.8);
+    font-size: 1.1rem;
+    line-height: 1.6;
+    margin-bottom: 2rem;
+}
+
+.welcome-close-btn {
+    position: absolute;
+    top: 1rem;
+    right: 1rem;
+    background: rgba(255, 255, 255, 0.1);
+    border: none;
+    color: rgba(255, 255, 255, 0.7);
+    cursor: pointer;
+    padding: 0.5rem;
+    border-radius: 50%;
+    width: 36px;
+    height: 36px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.3s ease;
+    font-size: 1.2rem;
+}
+
+.welcome-close-btn:hover {
+    background: rgba(255, 255, 255, 0.2);
+    color: #fff;
+    transform: rotate(90deg);
+}
+
+.welcome-overlay-content .default-channels {
+    margin-top: 2rem;
+    text-align: left;
+}
+
+.welcome-overlay-content .default-channels h3 {
+    color: rgba(255, 255, 255, 0.9);
+    margin-bottom: 1rem;
+    font-size: 1.2rem;
+    text-align: center;
+}
+
+.welcome-overlay-content .default-channels ul {
+    list-style: none;
+    padding: 0;
+}
+
+.welcome-overlay-content .default-channels li {
+    margin-bottom: 0.75rem;
+}
+
+.welcome-overlay-content .default-channels a {
+    display: block;
+    padding: 12px 20px;
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 8px;
+    color: #fff;
+    text-decoration: none;
+    transition: all 0.3s ease;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.welcome-overlay-content .default-channels a:hover {
+    background: rgba(255, 255, 255, 0.2);
+    transform: translateX(8px);
+    border-color: var(--accent-color);
+}
+
+/* Members Modal Styles */
+.members-list {
+    max-height: 400px;
+    overflow-y: auto;
+    margin-bottom: 16px;
+}
+
+.member-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    color: #dcddde;
+    margin-bottom: 8px;
+}
+
+.member-item:hover {
+    background: rgba(255, 255, 255, 0.1);
+}
+
+.member-avatar {
+    width: 40px;
+    height: 40px;
+    background: var(--accent-color);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-weight: 600;
+    font-size: 0.9rem;
+    text-transform: uppercase;
+    flex-shrink: 0;
+}
+
+.member-name {
+    flex: 1;
+    font-size: 1rem;
+    color: #dcddde;
 } 

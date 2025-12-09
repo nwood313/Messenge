@@ -31,19 +31,23 @@ public class ChannelController {
         }
         model.addAttribute("user", user);
         
-        List<Channel> channels = channelService.getAllChannels();
+        List<Channel> allChannels = channelService.getAllChannels();
         
         // Initialize default channels if none exist
-        if (channels.isEmpty()) {
-            channels.add(channelService.createChannel("general"));
-            channels.add(channelService.createChannel("random"));
-            channels.add(channelService.createChannel("help"));
+        if (allChannels.isEmpty()) {
+            channelService.createChannel("general");
+            channelService.createChannel("random");
+            channelService.createChannel("help");
+            allChannels = channelService.getAllChannels();
         }
         
+        // Separate regular channels and DM channels
+        List<Channel> channels = channelService.getRegularChannels();
+        List<Channel> dmChannels = channelService.getDMChannels(user.getUsername());
+        
         model.addAttribute("channels", channels);
-        if (!channels.isEmpty()) {
-            model.addAttribute("currentChannel", channels.get(0));
-        }
+        model.addAttribute("dmChannels", dmChannels);
+        // Don't auto-select a channel - let user choose one to see welcome message
         return "channel";
     }
 
@@ -60,8 +64,13 @@ public class ChannelController {
         if (channel == null) {
             return "redirect:/channels";
         }
-        List<Channel> channels = channelService.findAll();
+        
+        // Separate regular channels and DM channels
+        List<Channel> channels = channelService.getRegularChannels();
+        List<Channel> dmChannels = channelService.getDMChannels(user.getUsername());
+        
         model.addAttribute("channels", channels);
+        model.addAttribute("dmChannels", dmChannels);
         model.addAttribute("currentChannel", channel);
         return "channel";
     }
@@ -137,6 +146,69 @@ public class ChannelController {
             Map<String, Object> response = new HashMap<>();
             response.put("success", false);
             response.put("error", "Failed to delete channel: " + e.getMessage());
+            return ResponseEntity.internalServerError().body(response);
+        }
+    }
+
+    @GetMapping("/channels/{channelId}/data")
+    @ResponseBody
+    public ResponseEntity<Map<String, Object>> getChannelData(@PathVariable Long channelId, HttpSession session) {
+        User user = (User) session.getAttribute("user");
+        if (user == null) {
+            Map<String, Object> response = new HashMap<>();
+            response.put("success", false);
+            response.put("error", "User not authenticated");
+            return ResponseEntity.badRequest().body(response);
+        }
+        
+        Channel channel = channelService.findById(channelId);
+        if (channel == null) {
+            Map<String, Object> response = new HashMap<>();
+            response.put("success", false);
+            response.put("error", "Channel not found");
+            return ResponseEntity.notFound().build();
+        }
+        
+        Map<String, Object> response = new HashMap<>();
+        response.put("success", true);
+        response.put("channelId", channel.getChannelId());
+        response.put("channelName", channel.getName());
+        response.put("chats", channel.getChats());
+        response.put("isDM", channel.getName().startsWith("DM: "));
+        
+        return ResponseEntity.ok(response);
+    }
+
+    @PostMapping("/channels/dm/create")
+    @ResponseBody
+    public ResponseEntity<Map<String, Object>> createDMChannel(@RequestBody Map<String, String> payload, HttpSession session) {
+        User currentUser = (User) session.getAttribute("user");
+        if (currentUser == null) {
+            Map<String, Object> response = new HashMap<>();
+            response.put("success", false);
+            response.put("error", "User not authenticated");
+            return ResponseEntity.badRequest().body(response);
+        }
+
+        String recipientUsername = payload.get("recipientUsername");
+        if (recipientUsername == null || recipientUsername.trim().isEmpty()) {
+            Map<String, Object> response = new HashMap<>();
+            response.put("success", false);
+            response.put("error", "Recipient username is required");
+            return ResponseEntity.badRequest().body(response);
+        }
+
+        try {
+            Channel dmChannel = channelService.findOrCreateDMChannel(currentUser.getUsername(), recipientUsername);
+            Map<String, Object> response = new HashMap<>();
+            response.put("success", true);
+            response.put("channelId", dmChannel.getChannelId());
+            response.put("channelName", dmChannel.getName());
+            return ResponseEntity.ok(response);
+        } catch (Exception e) {
+            Map<String, Object> response = new HashMap<>();
+            response.put("success", false);
+            response.put("error", "Failed to create DM channel: " + e.getMessage());
             return ResponseEntity.internalServerError().body(response);
         }
     }

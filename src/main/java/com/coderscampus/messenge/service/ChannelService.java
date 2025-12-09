@@ -3,11 +3,9 @@ package com.coderscampus.messenge.service;
 import com.coderscampus.messenge.dto.Channel;
 import com.coderscampus.messenge.dto.Chat;
 import com.coderscampus.messenge.repository.ChannelRepository;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
-import java.util.Optional;
 
 @Service
 public class ChannelService {
@@ -71,5 +69,64 @@ public class ChannelService {
         
         channelRepo.delete(channelId);
         return true;
+    }
+
+    public Channel findOrCreateDMChannel(String username1, String username2) {
+        // Create a consistent DM channel name (alphabetically sorted usernames)
+        String[] usernames = {username1, username2};
+        java.util.Arrays.sort(usernames);
+        String dmChannelName = "DM: " + usernames[0] + " & " + usernames[1];
+        
+        // Check if DM channel already exists
+        List<Channel> allChannels = channelRepo.findAll();
+        Channel existingDM = allChannels.stream()
+                .filter(ch -> ch.getName().equals(dmChannelName))
+                .findFirst()
+                .orElse(null);
+        
+        if (existingDM != null) {
+            return existingDM;
+        }
+        
+        // Create new DM channel
+        return createChannel(dmChannelName);
+    }
+
+    public List<Channel> getRegularChannels() {
+        return channelRepo.findAll().stream()
+                .filter(ch -> !ch.getName().startsWith("DM: "))
+                .collect(java.util.stream.Collectors.toList());
+    }
+
+    public List<Channel> getDMChannels(String currentUsername) {
+        return channelRepo.findAll().stream()
+                .filter(ch -> ch.getName().startsWith("DM: "))
+                .filter(ch -> {
+                    // Extract usernames from DM channel name and check if current user is part of it
+                    String name = ch.getName();
+                    if (name.startsWith("DM: ")) {
+                        String usersPart = name.substring(4); // Remove "DM: "
+                        String[] usernames = usersPart.split(" & ");
+                        return usernames.length == 2 && 
+                               (usernames[0].equals(currentUsername) || usernames[1].equals(currentUsername));
+                    }
+                    return false;
+                })
+                .collect(java.util.stream.Collectors.toList());
+    }
+
+    public String getOtherUsernameFromDM(String dmChannelName, String currentUsername) {
+        if (dmChannelName.startsWith("DM: ")) {
+            String usersPart = dmChannelName.substring(4); // Remove "DM: "
+            String[] usernames = usersPart.split(" & ");
+            if (usernames.length == 2) {
+                if (usernames[0].equals(currentUsername)) {
+                    return usernames[1];
+                } else if (usernames[1].equals(currentUsername)) {
+                    return usernames[0];
+                }
+            }
+        }
+        return null;
     }
 }
